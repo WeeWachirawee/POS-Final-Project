@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ร้านเจริญรัฐ - ระบบสั่งซื้อ</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-node@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="store-name">ร้านเจริญรัฐ</div>
+        <div class="nav-icons">
+            <div class="nav-icon" title="หน้าแรก">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+            </div>
+            <div class="nav-icon active" title="ตะกร้า">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+            </div>
+            <div class="nav-icon" title="แพ็คเกจ">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+            </div>
+            <div class="nav-icon" title="จัดส่ง">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                </svg>
+            </div>
+            <div class="nav-icon" title="เงิน">
+                <svg viewBox="0 0 24 24">
+                    <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                </svg>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Section -->
+        <div class="left-section">
+            <!-- Camera Section -->
+            <div class="camera-section">
+                <div class="camera-placeholder" id="cameraPlaceholder">เปิดกล้องเพื่อจับภาพสินค้า</div>
+                <video class="camera-feed" id="cameraFeed" autoplay></video>
+                <canvas id="boundingBoxCanvas" class="bounding-box-overlay"></canvas>
+                <canvas id="captureCanvas" style="display: none;"></canvas>
+                <button class="capture-btn" id="captureBtn" onclick="captureImage()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- AI Status -->
+            <div class="ai-status hidden" id="aiStatus">
+                กำลังวิเคราะห์ภาพ...
+            </div>
+
+            <!-- Product Section -->
+            <div class="product-section">
+                <div class="search-filter">
+                    <input type="text" class="search-input" id="searchInput" placeholder="ค้นหาสินค้า" onkeyup="filterProducts()">
+                    <select class="category-select" id="categorySelect" onchange="filterProducts()">
+                        <option value="">หมวดหมู่ทั้งหมด</option>
+                        <option value="นม">นม</option>
+                        <option value="กาแฟ">กาแฟ</option>
+                        <option value="เครื่องปรุง">เครื่องปรุง</option>
+                        <option value="ชา">ชา</option>
+                    </select>
+                </div>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Section - Cart -->
+        <div class="right-section">
+            <div class="cart-header">ตะกร้า</div>
+            <div class="cart-items" id="cartItems">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="cart-total">
+                <div class="total-amount">รวม: ฿<span id="totalAmount">0.00</span></div>
+                
+                <div class="payment-section">
+                    <input type="number" class="payment-input" id="cashInput" placeholder="เงินสด" oninput="calculateChange()">
+                    <button class="scan-pay-btn" onclick="scanToPay()">แสกนจ่าย</button>
+                </div>
+                
+                <div class="change-display hidden" id="changeDisplay">
+                    เงินทอน: ฿<span id="changeAmount">0.00</span>
+                </div>
+                
+                <button class="checkout-btn" id="checkoutBtn" onclick="checkout()" disabled>ชำระเงิน</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

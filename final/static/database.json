@@ -1,0 +1,37 @@
+
+{
+    "products": [
+      { "id": 1, "name": "คาร์เนชัน เอ็กซ์ตร้า ครีมเทียมพร่องไขมัน 385 ก.",
+      "catagory": "นม",
+      "price": 25.0,
+      "stock": 50 ,
+      "image": "canation.jpg" },
+  
+      { "id": 2, "name": "กาแฟสำเร็จรูป เนสกาแฟ เรดคัพ 660 ก", 
+      "catagory": "กาแฟ",
+      "price": 65.0, 
+      "stock": 40,
+      "image": "RedCup.jpg" },
+  
+      { "id": 3,
+      "name": "มิตรผล น้ำตาลทรายขาว 1 ก.",
+      "catagory": "เครื่องปรุง",
+      "price": 27.0,
+      "stock": 100 , 
+      "image": "MitPon.jpg" },
+  
+      { "id": 4,
+      "name": "ครีมเทียม คอฟฟี่ ดรีมมี่ สีฟ้า ขนาด 1,000 ก.",
+      "catagory": "กาแฟ",
+      "price": 65.0,
+      "stock": 50 ,
+      "image": "Dreamy.jpg" },
+  
+      { "id": 5,
+      "name": "ตรามือ ชาเขียวผงปรุงสำเร็จ ชนิดถุง 200 ก.",
+      "catagory": "ชา",
+      "price": 90.0,
+      "stock": 30 ,
+      "image": "GreenTeaChaTraMue.jpg" }
+    ]
+  }
